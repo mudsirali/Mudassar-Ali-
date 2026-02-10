@@ -1,20 +1,69 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Gentle Uplift Website
 
-# Run and deploy your AI Studio app
+A professional, colorful, and calming web experience for people who feel emotionally heavy, sad, or unmotivated.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/drive/1oS4QbRpjdADmgZqYkWKm548IclaFw_fj
+- **Home / Welcome** with soft animated sky, clouds, and twinkling accents.
+- **Relaxation Center** with floating particles and a one-click Relax mode.
+- **Motivation Boost** with dynamic inspirational quotes and quote generator button.
+- **Guided Calm** with breathing animation rhythm and embedded ambient audio.
+- **Contact/Feedback** form for supportive user thoughts.
+- Fully **responsive** layout for mobile and desktop screens.
+- Built with **React + TypeScript + CSS animations**.
 
-## Run Locally
+## Local Development
 
-**Prerequisites:**  Node.js
+### Prerequisites
 
+- Node.js 18+
+
+### Run locally
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+3. Open the local URL shown in terminal (usually `http://localhost:5173`).
+
+### Build for production
+
+```bash
+npm run build
+```
+
+The static output is generated in the `dist/` folder.
+
+## Deployment
+
+### Option 1: Netlify
+
+1. Push this project to a GitHub repository.
+2. In Netlify, choose **Add new site → Import an existing project**.
+3. Select the repository.
+4. Use these build settings:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+5. Deploy.
+
+### Option 2: GitHub Pages
+
+For Vite projects, you can deploy by building and publishing the `dist/` folder using GitHub Actions or a pages deploy tool.
+
+Typical approach:
+
+1. Push code to GitHub.
+2. Add a GitHub Actions workflow that:
+   - checks out code,
+   - runs `npm ci`,
+   - runs `npm run build`,
+   - uploads `dist` as Pages artifact.
+3. Enable Pages in repo settings to use GitHub Actions as source.
+
+---
+
+If you want, you can expand this project with a backend for feedback storage, quote APIs, or custom guided meditation tracks.
