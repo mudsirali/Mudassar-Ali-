@@ -1,93 +1,192 @@
+import React, { useMemo, useState } from 'react';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import ImageUploader from './components/ImageUploader';
-import Loader from './components/Loader';
-import PortraitGallery from './components/PortraitGallery';
-import { generatePortraits } from './services/geminiService';
-import type { GeneratedImage } from './types';
+const QUOTES: string[] = [
+  'You are allowed to rest and still be making progress.',
+  'Small steps count. Today, one kind choice for yourself is enough.',
+  'Even cloudy skies hold light behind them.',
+  'Your feelings are valid, and this moment will pass.',
+  'Gentleness is strength in a quiet form.',
+  'Breathe in hope, breathe out pressure.',
+  'You have survived every hard day before this one.',
+  'Healing is not linear, and that is perfectly okay.'
+];
+
+const BREATHING_STEPS = [
+  { label: 'Inhale', seconds: 4 },
+  { label: 'Hold', seconds: 4 },
+  { label: 'Exhale', seconds: 6 }
+];
 
 const App: React.FC = () => {
-    const [originalImageFile, setOriginalImageFile] = useState<File | null>(null);
-    const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  const [isRelaxMode, setIsRelaxMode] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState(false);
 
-    const handleImageUpload = (file: File) => {
-        setOriginalImageFile(file);
-        setGeneratedImages([]);
-        setError(null);
-    };
+  const todayMessage = useMemo(() => {
+    const index = new Date().getDate() % QUOTES.length;
+    return QUOTES[index];
+  }, []);
 
-    const handleReset = useCallback(() => {
-        setOriginalImageFile(null);
-        setGeneratedImages([]);
-        setError(null);
-        setIsLoading(false);
-    }, []);
+  const stepDuration = BREATHING_STEPS.reduce((total, step) => total + step.seconds, 0);
 
-    const processImage = useCallback(async (file: File) => {
-        setIsLoading(true);
-        try {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = async () => {
-                try {
-                    const base64String = (reader.result as string).split(',')[1];
-                    const mimeType = file.type;
-                    const results = await generatePortraits(base64String, mimeType);
-                    setGeneratedImages(results);
-                } catch (e: unknown) {
-                    console.error("Error generating portraits:", e);
-                    setError(e instanceof Error ? e.message : "An unknown error occurred during image generation.");
-                } finally {
-                    setIsLoading(false);
-                }
-            };
-            reader.onerror = (error) => {
-                console.error("Error reading file:", error);
-                setError("Failed to read the uploaded image file.");
-                setIsLoading(false);
-            };
-        } catch (e: unknown) {
-            console.error("Error processing image:", e);
-            setError(e instanceof Error ? e.message : "An unknown error occurred.");
-            setIsLoading(false);
-        }
-    }, []);
+  const breathingStyle = {
+    animationDuration: `${stepDuration}s`
+  };
 
-    useEffect(() => {
-        if (originalImageFile) {
-            processImage(originalImageFile);
-        }
-    }, [originalImageFile, processImage]);
+  const handleQuoteChange = () => {
+    setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
+  };
 
-    return (
-        <div className="min-h-screen flex flex-col bg-gray-900 text-white">
-            <Header />
-            <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center justify-center">
-                {!originalImageFile && !isLoading && <ImageUploader onImageUpload={handleImageUpload} />}
-                {isLoading && <Loader />}
-                {error && (
-                    <div className="text-center p-8 bg-red-900/50 rounded-lg shadow-xl">
-                        <h2 className="text-2xl font-bold text-red-400 mb-4">An Error Occurred</h2>
-                        <p className="text-red-300">{error}</p>
-                        <button
-                            onClick={handleReset}
-                            className="mt-6 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-colors duration-300"
-                        >
-                            Try Again
-                        </button>
-                    </div>
-                )}
-                {!isLoading && generatedImages.length > 0 && (
-                    <PortraitGallery images={generatedImages} onReset={handleReset} />
-                )}
-            </main>
-            <Footer />
-        </div>
-    );
+  const handleFeedbackSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    event.currentTarget.reset();
+    setFeedbackSent(true);
+    setTimeout(() => setFeedbackSent(false), 4000);
+  };
+
+  return (
+    <div className={`app ${isRelaxMode ? 'relax-mode' : ''}`}>
+      <div className="animated-sky" aria-hidden="true">
+        <span className="cloud cloud-1" />
+        <span className="cloud cloud-2" />
+        <span className="cloud cloud-3" />
+        <span className="twinkle twinkle-1" />
+        <span className="twinkle twinkle-2" />
+        <span className="twinkle twinkle-3" />
+      </div>
+
+      <header className="top-nav glass-panel">
+        <h1>Gentle Uplift</h1>
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#relaxation">Relaxation</a>
+          <a href="#motivation">Motivation</a>
+          <a href="#guided-calm">Guided Calm</a>
+          <a href="#contact">Feedback</a>
+        </nav>
+      </header>
+
+      <main>
+        <section id="home" className="hero glass-panel">
+          <p className="eyebrow">A calming space for difficult days</p>
+          <h2>Welcome. You do not have to carry everything alone.</h2>
+          <p>
+            This colorful, supportive corner is made to help you pause, breathe, and reconnect with hope.
+            Explore calming visuals, gentle breathing guidance, and uplifting reminders.
+          </p>
+          <p className="today-message">Today&apos;s gentle reminder: “{todayMessage}”</p>
+          <a className="primary-btn" href="#guided-calm">Start calming now</a>
+        </section>
+
+        <section id="relaxation" className="content-section">
+          <div className="section-heading">
+            <h3>Relaxation Center</h3>
+            <p>Slow motion and soft visuals can help your nervous system settle.</p>
+          </div>
+          <div className="card-grid">
+            <article className="card glass-panel">
+              <h4>Drifting Particles</h4>
+              <p>Watch the orbs float. Let your shoulders unclench while following their pace.</p>
+              <div className="particle-field" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+            </article>
+
+            <article className="card glass-panel">
+              <h4>One-Tap Relax Mode</h4>
+              <p>Turn on a softer atmosphere and start your calming audio in one click.</p>
+              <button
+                className="primary-btn"
+                onClick={() => setIsRelaxMode((prev) => !prev)}
+                type="button"
+              >
+                {isRelaxMode ? 'Disable Relax Mode' : 'Relax'}
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section id="motivation" className="content-section">
+          <div className="section-heading">
+            <h3>Motivation Boost</h3>
+            <p>When energy feels low, kind words can spark a little momentum.</p>
+          </div>
+          <div className="quote-card glass-panel" role="status" aria-live="polite">
+            <p>“{QUOTES[quoteIndex]}”</p>
+            <button className="primary-btn" onClick={handleQuoteChange} type="button">
+              Show another quote
+            </button>
+          </div>
+        </section>
+
+        <section id="guided-calm" className="content-section">
+          <div className="section-heading">
+            <h3>Guided Calm</h3>
+            <p>Follow this breathing rhythm and listen to soft ambient audio.</p>
+          </div>
+
+          <div className="guided-grid">
+            <article className="card glass-panel breathing-card">
+              <h4>Breathing Exercise</h4>
+              <p>Inhale for 4 • Hold for 4 • Exhale for 6</p>
+              <div className="breathing-orb" style={breathingStyle} aria-hidden="true" />
+              <ol>
+                {BREATHING_STEPS.map((step) => (
+                  <li key={step.label}>{step.label}: {step.seconds}s</li>
+                ))}
+              </ol>
+            </article>
+
+            <article className="card glass-panel audio-card">
+              <h4>Ambient Audio</h4>
+              <p>Play this track while reading or taking a short break.</p>
+              <audio
+                controls
+                onPlay={() => setIsAudioPlaying(true)}
+                onPause={() => setIsAudioPlaying(false)}
+              >
+                <source
+                  src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+                  type="audio/mpeg"
+                />
+                Your browser does not support the audio element.
+              </audio>
+              <p className="audio-status">{isAudioPlaying ? 'Audio is playing 🎧' : 'Audio is paused'}</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="contact" className="content-section">
+          <div className="section-heading">
+            <h3>Contact & Feedback</h3>
+            <p>Share what helped you or what you would like us to improve.</p>
+          </div>
+
+          <form className="feedback-form glass-panel" onSubmit={handleFeedbackSubmit}>
+            <label>
+              Name
+              <input name="name" type="text" placeholder="Your name" required />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" placeholder="you@example.com" required />
+            </label>
+            <label>
+              Message
+              <textarea name="message" rows={4} placeholder="Write your thoughts here..." required />
+            </label>
+            <button className="primary-btn" type="submit">Send feedback</button>
+            {feedbackSent && <p className="success-note">Thank you for sharing. Your message was received.</p>}
+          </form>
+        </section>
+      </main>
+    </div>
+  );
 };
 
 export default App;
